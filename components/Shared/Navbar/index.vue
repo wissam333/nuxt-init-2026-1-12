@@ -1,0 +1,86 @@
+<template>
+  <div class="navbar-wrapper">
+    <div class="top" :class="{ en: $i18n.locale === 'en', scrolled: scrolled }">
+      <header class="header-content">
+
+        <!-- NOTE: before uncomment add vaild api for the server/api/global-data.get.ts  -->
+        <SharedNavbarMobileNav class="mobile" />
+        <SharedNavbarPcNav class="pc" :scrolled="scrolled" />
+      </header>
+    </div>
+  </div>
+</template>
+
+<script setup>
+const scrolled = ref(false);
+
+const handleScroll = () => {
+  requestAnimationFrame(() => {
+    scrolled.value = window.scrollY > 50;
+  });
+};
+
+onMounted(() => {
+  window.addEventListener("scroll", handleScroll, { passive: true });
+});
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", handleScroll);
+});
+</script>
+<style lang="scss" scoped>
+$transition-duration: 0.3s;
+$header-height-desktop: 60px;
+$header-height-mobile: 60px;
+
+.navbar-wrapper {
+  position: relative;
+  width: 100%;
+  z-index: 1000;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: 1002;
+  transition: all $transition-duration ease;
+  background-color: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+
+  &.scrolled {
+    position: fixed;
+    top: 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    height: 60px;
+
+    .header-content {
+      height: 60px;
+    }
+  }
+
+  .header-content {
+    width: 100%;
+    height: $header-height-desktop;
+    padding: 0; // Removed padding to let logo touch edges
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: height $transition-duration ease;
+
+    @media (max-width: 991px) {
+      padding: 0 20px;
+      height: $header-height-mobile !important;
+    }
+  }
+
+  @media (max-width: 991px) {
+    position: fixed;
+    top: 0;
+
+    &:not(.scrolled) {
+      top: 50px; // Push down by height of contact bar
+    }
+  }
+}
+</style>

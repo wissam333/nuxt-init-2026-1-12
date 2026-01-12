@@ -1,0 +1,439 @@
+/* ---------------------------------------------------------
+   1. Imports & Configuration
+--------------------------------------------------------- */
+@use "./theme/variables.scss" as *;
+
+/* ---------------------------------------------------------
+   2. Typography & Fonts
+--------------------------------------------------------- */
+/* English Font (Poppins) - Defined by weight */
+@font-face {
+    font-family: "Poppins";
+    src: url("../Fonts/en/Poppins-Regular.ttf");
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0000-00FF;
+}
+
+
+/* Arabic Font (Alinma) */
+@font-face {
+    font-family: "alinma";
+    src: url("../Fonts/ar/The-Sans-Plain-alinma.ttf");
+    font-display: swap;
+    unicode-range: U+0600-06FF;
+}
+
+/* --- THEME VARIABLES --- */
+:root {
+    --bg-color: #fafafa;
+    --card-bg: #ffffff;
+    --text-color: #000;
+    --accent-color: #b8d91a;
+    --border-color: #2d2d2d;
+    --success: #2cb67d;
+    --danger: #ef4565;
+    --shadow: 4px 4px 0px #2d2d2d;
+}
+
+[data-theme="dark"] {
+    --bg-color: #1f1e1b;
+    --card-bg: #242629;
+    --text-color: #fffffe;
+    --accent-color: #b8d91a;
+    --border-color: #94a1b2;
+    --shadow: 4px 4px 0px #000000;
+}
+
+/* Body Direction Helpers */
+.bodyAR {
+    font-family: "alinma", "Arial", "sans-serif";
+    direction: rtl;
+}
+
+.bodyEN {
+    font-family: "Poppins", sans-serif;
+    direction: ltr;
+}
+
+/* ---------------------------------------------------------
+   3. Base / Resets
+--------------------------------------------------------- */
+a {
+    text-decoration: none;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+
+
+/* ---------------------------------------------------------
+   4. Layout & Utilities
+--------------------------------------------------------- */
+.cont {
+    margin: 0px 70px;
+
+    @media (max-width: 768px) {
+        margin: 0px 10px;
+    }
+}
+
+.pointer {
+    cursor: pointer !important;
+}
+
+
+.main-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  background-color: var(--accent-color);
+  color: white;
+  border: none;
+  font-weight: 500;
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: color 0.4s ease, transform 0.3s ease;
+}
+
+.main-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: -100%;
+  width: 100%;
+  height: 100%;
+  background-color: #39d3ee;
+  transition: all 0.4s ease;
+  z-index: -1;
+}
+
+.main-btn:hover {
+  color: #000; /* Darker text for contrast on green */
+  transform: translateY(-3px);
+}
+
+.main-btn:hover::before {
+  inset-inline-start: 0;
+}
+
+.main-btn:active {
+  transform: translateY(-1px);
+}
+
+/* ---------------------------------------------------------
+   5. Forms
+--------------------------------------------------------- */
+.form-control {
+    padding-right: 0 !important;
+    padding-inline-start: 0.75rem !important;
+    padding-inline-end: calc(0.75rem + 1.5rem) !important;
+}
+
+.form-control,
+.form-select {
+    &:focus {
+        outline: none;
+        box-shadow: none;
+    }
+}
+
+.form-select-en {
+    background-position: right 0.75rem center !important;
+}
+
+.form-select-ar {
+    background-position: left 0.75rem center !important;
+}
+
+// ==========================================================
+// Scrollbar Styling for All Projects
+// ==========================================================
+
+/* Firefox Scrollbar */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: $main #f1f1f1;
+}
+
+/* Webkit (Chrome, Safari, Edge) Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: $main;
+    border-radius: 10px;
+    border: 2px solid #f1f1f1;
+
+    &:hover {
+        background: $second;
+    }
+
+    &:active {
+        background: #333;
+    }
+}
+
+::-webkit-scrollbar-corner {
+    background: #f1f1f1;
+}
+
+// ==========================================================
+// Custom Scrollbar for Specific Elements
+// ==========================================================
+
+/* Dark Theme Scrollbar */
+.scrollbar-dark {
+    scrollbar-color: $second #2d3748;
+
+    &::-webkit-scrollbar-track {
+        background: #2d3748;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $second;
+        border-color: #2d3748;
+
+        &:hover {
+            background: $main;
+        }
+
+        &:active {
+            background: #4a5568;
+        }
+    }
+}
+
+/* Light Theme Scrollbar */
+.scrollbar-light {
+    scrollbar-color: $main #e2e8f0;
+
+    &::-webkit-scrollbar-track {
+        background: #e2e8f0;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $main;
+        border-color: #e2e8f0;
+
+        &:hover {
+            background: $second;
+        }
+
+        &:active {
+            background: #718096;
+        }
+    }
+}
+
+/* Secondary Color Scrollbar */
+.scrollbar-secondary {
+    scrollbar-color: $second #edf2f7;
+
+    &::-webkit-scrollbar-track {
+        background: #edf2f7;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $second;
+        border-color: #edf2f7;
+
+        &:hover {
+            background: $main;
+        }
+
+        &:active {
+            background: #4a5568;
+        }
+    }
+}
+
+// ==========================================================
+// Thin Scrollbar Variant
+// ==========================================================
+
+.scrollbar-thin {
+    scrollbar-width: thin;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-width: 1px;
+    }
+}
+
+// ==========================================================
+// Thick Scrollbar Variant
+// ==========================================================
+
+.scrollbar-thick {
+    scrollbar-width: auto;
+
+    &::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-width: 3px;
+    }
+}
+
+// ==========================================================
+// Rounded Scrollbar Variant
+// ==========================================================
+
+.scrollbar-rounded {
+    &::-webkit-scrollbar-track {
+        border-radius: 20px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 20px;
+    }
+}
+
+// ==========================================================
+// Square Scrollbar Variant
+// ==========================================================
+
+.scrollbar-square {
+    &::-webkit-scrollbar-track {
+        border-radius: 0;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 0;
+        border: none;
+    }
+}
+
+// ==========================================================
+// Invisible Scrollbar (Show on hover)
+// ==========================================================
+
+.scrollbar-invisible {
+    scrollbar-color: transparent transparent;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: transparent;
+        border: none;
+    }
+
+    &:hover {
+        scrollbar-color: $main #f1f1f1;
+
+        &::-webkit-scrollbar-thumb {
+            background: $main;
+            border: 2px solid #f1f1f1;
+        }
+    }
+}
+
+// ==========================================================
+// Gradient Scrollbar
+// ==========================================================
+
+.scrollbar-gradient {
+    &::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, $main, $second);
+
+        &:hover {
+            background: linear-gradient(135deg, $second, $main);
+        }
+    }
+}
+
+// ==========================================================
+// Application to Common Elements
+// ==========================================================
+
+/* Apply to common scrollable elements */
+.scrollable-element,
+.mega-menu-section,
+.dropdown-content,
+.modal-body,
+.sidebar,
+.chat-container,
+.table-container,
+.text-area,
+.code-editor {
+    @extend .scrollbar-thin;
+    @extend .scrollbar-light;
+}
+
+/* Apply dark scrollbar to dark themed elements */
+.dark-theme,
+.night-mode,
+[data-theme="dark"] {
+    @extend .scrollbar-dark;
+}
+
+/* Apply to specific components */
+.mega-menu-section {
+    @extend .scrollbar-thin;
+    @extend .scrollbar-light;
+}
+
+.dropdown-content {
+    @extend .scrollbar-thin;
+    @extend .scrollbar-dark;
+}
+
+// ==========================================================
+// Responsive Scrollbar
+// ==========================================================
+
+@media (max-width: 768px) {
+    /* Thinner scrollbars on mobile */
+    ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+
+    .scrollbar-thin {
+        &::-webkit-scrollbar {
+            width: 3px;
+            height: 3px;
+        }
+    }
+}
+
+// ==========================================================
+// Print Styles - Hide Scrollbars
+// ==========================================================
+
+@media print {
+    * {
+        scrollbar-width: none;
+    }
+
+    ::-webkit-scrollbar {
+        display: none;
+    }
+}

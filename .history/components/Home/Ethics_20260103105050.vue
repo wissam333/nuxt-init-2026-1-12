@@ -1,0 +1,144 @@
+<template>
+  <section class="ethics-section py-5">
+    <div class="">
+      <div v-if="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden"
+            ><ElementsSpinner></ElementsSpinner>
+          </span>
+        </div>
+      </div>
+
+      <div
+        v-else-if="item"
+        class="ethics-card shadow rounded-4 overflow-hidden"
+        :dir="isArabic ? 'rtl' : 'ltr'"
+      >
+        <div class="row g-0">
+          <div class="col-lg-3 position-relative image">
+            <div class="image-wrapper h-100">
+              <img
+                :src="`${apiBase}${item.image1}`"
+                :alt="getText(item, 'name')"
+                class="img-fluid w-100 h-100 object-fit-cover"
+              />
+            </div>
+          </div>
+
+          <div class="col-lg-9">
+            <div
+              class="content-box h-100 d-flex flex-column"
+            >
+              <h2 class="main-title mb-4">
+                {{ getText(item, "name") }}
+              </h2>
+
+              <div
+                class="description"
+                v-html="getText(item, 'description')"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup>
+const { locale } = useI18n();
+const {
+  public: { apiBase, api },
+} = useRuntimeConfig();
+
+// Fetching from Category 6 based on your API response
+const { data, pending: loading } = useGetSiteApi().GetAll(
+  `${api.Blocks}?categoryId=6`
+);
+
+const isArabic = computed(() => locale.value === "ar");
+
+// Target ID 15 based on your API response requirements
+const item = computed(() => data.value?.items?.find((i) => i.id === 15));
+
+const getText = (item, type) => {
+  if (!item) return "";
+  if (type === "name") {
+    return isArabic.value ? item.name : item.englishName;
+  }
+  if (type === "description") {
+    return isArabic.value ? item.description1 : item.englishDescription1;
+  }
+  return "";
+};
+</script>
+
+<style lang="scss" scoped>
+// Variables based on the image design
+$color-brand-green: #a4d026; // The lime green from the image
+$color-text-white: #ffffff;
+$color-overlay-blue: #158dbd; // Matching your previous component blue for the icon
+
+.ethics-section {
+  background-color: #fff;
+}
+
+.ethics-card {
+  background-color: $color-brand-green;
+  color: $color-text-white;
+}
+
+.image-wrapper {
+  min-height: 400px;
+  position: relative;
+
+  // Creates a subtle overlay on the image if needed
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.1), transparent);
+    pointer-events: none;
+  }
+}
+
+.content-box {
+  padding: 3rem;
+
+  @media (max-width: 768px) {
+    padding: 2rem 1.5rem;
+  }
+}
+
+.main-title {
+  font-weight: 700;
+  font-size: 2.2rem;
+  line-height: 1.2;
+  color: $color-text-white;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.description {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+
+  // Handling the API HTML content structure
+  :deep(p) {
+    margin-bottom: 0.5rem;
+  }
+
+  :deep(strong) {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+        margin-top: 0.5rem;
+  }
+}
+@media (max-width: 991px) {
+  .image {
+    display: none;
+  }
+}
+</style>

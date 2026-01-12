@@ -1,0 +1,96 @@
+// server/api/global-data.get.js
+export default defineCachedEventHandler(
+  async (event) => {
+    const config = useRuntimeConfig();
+
+    // 1. Define External APIs
+    const MainMenuURL = `https://admin.pan-africa.net/api/v1/menus/GetMenuMaster?categoryId=1&pageSize=1000`;
+    const MainSliderURL = `https://admin.pan-africa.net/api/blocks?categoryId=1&pageSize=1000`;
+    const SocialsURL = `https://admin.pan-africa.net/api/v1/menus/GetMenuMaster?categoryId=2&pageSize=1000`;
+
+    const fetchOptions = {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+        Accept: "application/json",
+        "Accept-Language": "en-US,en;q=0.9",
+        Origin: "https://nerva-online.com",
+      },
+    };
+
+    try {
+      // 2. Fetch all data in parallel
+      const [menuRes, sliderRes, socialsRes] = await Promise.all([
+        $fetch(MainMenuURL, fetchOptions),
+        $fetch(MainSliderURL, fetchOptions),
+        $fetch(SocialsURL, fetchOptions),
+      ]);
+
+      // ---------------------------------------------------------
+      // 3. TRANSFORMERS
+      // ---------------------------------------------------------
+
+      // A. Recursive Menu Transformer
+      // We use a regular function here to ensure 'cleanMenu' can call itself
+      function cleanMenu(item) {
+        if (!item) return null;
+        return {
+          id: item.id,
+          name: item.name,
+          englishName: item.englishName,
+          pageUrl: item.pageUrl,
+          isActive: item.isActive,
+          type: item.type,
+          // Recursion logic
+          children:
+            item.children && item.children.length > 0
+              ? item.children.map((child) => cleanMenu(child))
+              : [],
+        };
+      }
+
+      // B. Slider Transformer
+      const cleanSlider = (item) => ({
+        id: item.id,
+        name: item.name,
+        englishName: item.englishName,
+        urlField: item.urlField,
+        isActive: item.isActive,
+        image1: item.image1,
+        image2: item.image2,
+        description1: item.description1,
+        englishDescription1: item.englishDescription1,
+      });
+
+      // C. Socials Transformer
+      const cleanSocial = (item) => ({
+        id: item.id,
+        name: item.name,
+        englishName: item.englishName,
+        isActive: item.isActive,
+        // CRITICAL: Ensure we fallback to pageUrl if url is missing
+        url: item.url || item.pageUrl || "",
+      });
+
+      // ---------------------------------------------------------
+      // 4. Return Optimized Payload
+      // ---------------------------------------------------------
+      return {
+        menu: (menuRes?.items || []).map(cleanMenu),
+        slider: (sliderRes?.items || []).map(cleanSlider),
+        socials: (socialsRes?.items || []).map(cleanSocial),
+      };
+    } catch (err) {
+      console.error("Global Data Fetch Error:", err);
+      return {
+        menu: [],
+        slider: [],
+        socials: [],
+      };
+    }
+  },
+  {
+    maxAge: 0,
+    name: "global-data-cache",
+    swr: false,
+  }
+);
